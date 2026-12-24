@@ -24,6 +24,8 @@ import java.io.OutputStream;
 public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private static native void nativeStart(Object surface, String folder, String log);
 
+    private static native void nativeCatch(String log);
+
     private File files;
     private File log;
 
@@ -33,6 +35,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         files = getFilesDir();
         log = new File(files, "b16.log");
+        final Thread.UncaughtExceptionHandler next = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            public void uncaughtException(Thread thread, Throwable error) {
+                note("CRASH " + android.util.Log.getStackTraceString(error));
+                next.uncaughtException(thread, error);
+            }
+        });
         if (log.exists()) {
             showLog();
         } else {
@@ -90,7 +99,22 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         }
     }
 
+    private void note(String text) {
+        try {
+            FileOutputStream out = new FileOutputStream(log, true);
+            try {
+                out.write((text + "\n").getBytes("UTF-8"));
+            } finally {
+                out.close();
+            }
+        } catch (IOException e) {
+            android.util.Log.w("better16", e);
+        }
+    }
+
     private void startGame() {
+        log.delete();
+        note("start, Android " + android.os.Build.VERSION.SDK_INT + " " + android.os.Build.MODEL);
         TextView wait = new TextView(this);
         wait.setText("Setting up...");
         setContentView(wait);
@@ -99,6 +123,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 try {
                     File done = new File(files, "assets.done");
                     long installed = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+                    note("unpack");
                     if (!done.exists() || done.lastModified() < installed) {
                         unpack("content");
                         unpack("android");
@@ -139,8 +164,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     private void showGame() {
+        note("load catch");
+        System.loadLibrary("catch");
+        nativeCatch(log.getAbsolutePath());
+        note("load fmod");
         System.loadLibrary("fmod");
+        note("load engine");
         System.loadLibrary("better16");
+        note("screen");
         SurfaceView screen = new SurfaceView(this);
         screen.getHolder().addCallback(this);
         FrameLayout layout = new FrameLayout(this);

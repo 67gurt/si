@@ -1,15 +1,11 @@
 #include <jni.h>
 #include <android/native_window_jni.h>
 #include <android/log.h>
-#include <dlfcn.h>
 #include <fcntl.h>
-#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <unwind.h>
-#include <stdint.h>
 #include <string>
 
 #include <boost/bind.hpp>
@@ -53,39 +49,6 @@ namespace
             write(logFile, text, strlen(text));
             write(logFile, "\n", 1);
         }
-    }
-
-    struct Trace
-    {
-        int depth;
-    };
-
-    _Unwind_Reason_Code frame(struct _Unwind_Context* context, void* data)
-    {
-        Trace* trace = static_cast<Trace*>(data);
-        const uintptr_t pc = _Unwind_GetIP(context);
-        Dl_info info;
-        if (pc && dladdr(reinterpret_cast<void*>(pc), &info) && info.dli_fname)
-        {
-            const char* name = strrchr(info.dli_fname, '/');
-            char line[320];
-            snprintf(line, sizeof(line), "#%d %s+0x%llx %.160s", trace->depth, name ? name + 1 : info.dli_fname,
-                static_cast<unsigned long long>(pc - reinterpret_cast<uintptr_t>(info.dli_fbase)),
-                info.dli_sname ? info.dli_sname : "");
-            note(line);
-        }
-        return ++trace->depth < 32 ? _URC_NO_REASON : _URC_END_OF_STACK;
-    }
-
-    void crashed(int number)
-    {
-        char line[64];
-        snprintf(line, sizeof(line), "CRASH signal %d", number);
-        note(line);
-        Trace trace = { 0 };
-        _Unwind_Backtrace(frame, &trace);
-        signal(number, SIG_DFL);
-        raise(number);
     }
 
     void standardOut(const StandardOutMessage& message)
@@ -188,12 +151,8 @@ Java_com_better16_client_MainActivity_nativeStart(JNIEnv* env, jclass, jobject s
     running = true;
 
     const char* logPath = env->GetStringUTFChars(log, NULL);
-    logFile = open(logPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    logFile = open(logPath, O_WRONLY | O_CREAT | O_APPEND, 0644);
     env->ReleaseStringUTFChars(log, logPath);
-
-    const int signals[] = { SIGSEGV, SIGABRT, SIGBUS, SIGILL, SIGFPE };
-    for (size_t i = 0; i < sizeof(signals) / sizeof(signals[0]); ++i)
-        signal(signals[i], crashed);
 
     StandardOut::singleton()->messageOut.connect(&standardOut);
 

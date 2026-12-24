@@ -12,6 +12,7 @@ cp -r "$SRC/PlatformContent/android" build/assets/android
 rm -rf build/assets/shaders/source build/assets/shaders/*d3d*
 "$tools/aapt2" link -o build/unsigned.apk -I "$jar" --manifest AndroidManifest.xml -A build/assets
 "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" -o build/root/lib/arm64-v8a/libbetter16.so libbetter16.so
+"$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++" -shared -fPIC -O1 -static-libstdc++ -Wl,-z,max-page-size=16384 -o build/root/lib/arm64-v8a/libcatch.so early/Catch.cpp -ldl
 cp "$SRC/fmod/Android/arm64-v8a/libfmod.so" build/root/lib/arm64-v8a/
 cp build/dex/classes.dex build/root/
 (cd build/root && zip -qr ../unsigned.apk classes.dex lib)
