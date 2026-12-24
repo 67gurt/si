@@ -43,7 +43,7 @@ export -f one
     find "$SRC"/zlib -maxdepth 1 -name '*.c'
     ls "$SRC"/App/util/{xxhash,md5,gpc}.c "$SRC"/App/lz4/{lz4,lz4hc}.c "$SRC"/ThirdParty/stb/stb_vorbis.c
     ls "$SRC"/ClientShared/{SimpleJSON,format_string,RobloxServicesTools,DataModelEmptySerialize}.cpp "$SRC"/ClientShared/Mobile/CookiesEngine.cpp
-    ls "$SRC"/App.BulletPhysics/BulletMultiThreaded/{PosixThreadSupport,SequentialThreadSupport}.cpp
+    ls "$SRC"/App.BulletPhysics/BulletMultiThreaded/{PosixThreadSupport,SequentialThreadSupport,btThreadSupportInterface}.cpp
     find "$SRC"/Rendering/g3d/png "$SRC"/Rendering/g3d/ijg -maxdepth 1 -name '*.c' ! -name 'pngtest.c' ! -name 'example.c' ! -name 'jmemansi.c' ! -name 'jmemname.c' ! -name 'jmemdos.c' ! -name 'jmemmac.c' ! -name 'jidctred.c' ! -name 'jdphuff.c' ! -name 'jcphuff.c'
     grep -ho 'freetype\\src\\[a-z0-9\\]*[a-z0-9]\.c' "$SRC"/Rendering/GfxRender/*.vcxproj | sort -u | tr '\\' '/' | sed "s|^|$SRC/Rendering/GfxRender/|"
     find "$SRC"/ThirdParty/opus/src "$SRC"/ThirdParty/opus/celt "$SRC"/ThirdParty/opus/silk -maxdepth 1 -name '*.c' ! -name '*demo*' ! -name 'opus_compare.c' ! -name 'repacketizer_demo.c' ! -name 'mlp_train.c'
