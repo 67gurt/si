@@ -15,7 +15,7 @@ one() {
     log="logs/$name.log"
     case "$f" in
         "$SRC"/zlib/*.c)
-            if "$CC" -c -O1 -fPIC -w -I"$SRC/zlib" "$f" -o "obj/$name.o" > "$log" 2>&1; then echo "ok $f"; else echo "fail $f"; fi
+            if "$CC" -c -O1 -fPIC -w -include unistd.h -I"$SRC/zlib" "$f" -o "obj/$name.o" > "$log" 2>&1; then echo "ok $f"; else echo "fail $f"; fi
             return ;;
     esac
     compile() {
@@ -34,11 +34,11 @@ export -f one
     find "$SRC"/App/Lua-5.1.4/src -name '*.c' ! -name 'lua.c' ! -name 'luac.c' ! -name 'print.c'
     find "$SRC"/zlib -maxdepth 1 -name '*.c'
 } | grep -viE '/(D3D9|D3D11|Gxm|VrApi|Win32|Windows|Xbox|durango|iOS|Mac|UnitTest)[^/]*/|Win32\.cpp$|GearVRGL|D3D|ShaderCompiler|BulletMultiThreaded' \
-  | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._|/(CrashReporter|NetPmc|ProgramMemoryChecker|HardwareInfo|FileList)\.cpp$' \
+  | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._|/(CrashReporter|NetPmc|ProgramMemoryChecker|HardwareInfo|FileList)\.cpp$|/script/LuaVM(Dummy|Server)\.cpp$|/Base/rbx/Crypt\.cpp$' \
   | sort | xargs -P "$(nproc)" -I{} bash -c 'one "$@"' _ {} > results.txt
 
 "$CXX" -shared -o libbetter16.so obj/*.o -static-libstdc++ -lGLESv2 -lGLESv3 -lEGL -llog -landroid \
-    -Wl,--no-undefined -Wl,--error-limit=0 -Wl,--demangle > link.log 2>&1
+    -Wl,--no-undefined -Wl,--no-dependent-libraries -Wl,--error-limit=0 -Wl,--demangle > link.log 2>&1
 linked=$?
 
 {
