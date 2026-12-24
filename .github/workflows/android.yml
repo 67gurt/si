@@ -56,7 +56,9 @@ jobs:
       - name: Get Boost headers
         run: |
           curl -fsSL -o boost.tar.bz2 https://archives.boost.io/release/1.56.0/source/boost_1_56_0.tar.bz2
-          tar -xjf boost.tar.bz2 boost_1_56_0/boost
+          tar -xjf boost.tar.bz2 boost_1_56_0/boost boost_1_56_0/libs/filesystem/src boost_1_56_0/libs/system/src boost_1_56_0/libs/thread/src boost_1_56_0/libs/iostreams/src
+      - name: Build outside libraries
+        run: bash libs.sh
       - name: Build and link the engine for ARM64
         run: |
           bash build.sh engine

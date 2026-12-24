@@ -14,9 +14,16 @@ one() {
     name="$(echo "${f#$SRC/}" | tr '/' '_')"
     log="logs/$name.log"
     case "$f" in
-        "$SRC"/zlib/*.c)
-            if "$CC" -c -O1 -fPIC -w -include unistd.h -I"$SRC/zlib" "$f" -o "obj/$name.o" > "$log" 2>&1; then echo "ok $f"; else echo "fail $f"; fi
-            return ;;
+        *.c)
+            case "$f" in
+                "$SRC"/App/Lua-5.1.4/*) ;;
+                *)
+                    if "$CC" -c -O1 -fPIC -w -include unistd.h -DFT2_BUILD_LIBRARY -DOPUS_BUILD -DUSE_ALLOCA -DHAVE_LRINT -DHAVE_LRINTF \
+                        -I"$SRC/zlib" -I"$SRC/Rendering/GfxRender/freetype/include" -I"$SRC/Rendering/g3d/ijg" -I"$SRC/Rendering/g3d/include/png" \
+                        -I"$SRC/ThirdParty/opus/include" -I"$SRC/ThirdParty/opus/celt" -I"$SRC/ThirdParty/opus/silk" -I"$SRC/ThirdParty/opus/silk/float" \
+                        "$f" -o "obj/$name.o" > "$log" 2>&1; then echo "ok $f"; else echo "fail $f"; fi
+                    return ;;
+            esac ;;
     esac
     compile() {
         "$CXX" -c -O1 -fPIC -x c++ -std="$1" -fexceptions -frtti -w -fdeclspec -fno-caret-diagnostics -ferror-limit=10 \
@@ -33,12 +40,22 @@ export -f one
     find "$SRC"/ThirdParty/libwebm -name '*.cpp'
     find "$SRC"/App/Lua-5.1.4/src -name '*.c' ! -name 'lua.c' ! -name 'luac.c' ! -name 'print.c'
     find "$SRC"/zlib -maxdepth 1 -name '*.c'
+    ls "$SRC"/App/util/{xxhash,md5,gpc}.c "$SRC"/App/lz4/{lz4,lz4hc}.c "$SRC"/ThirdParty/stb/stb_vorbis.c
+    ls "$SRC"/ClientShared/{SimpleJSON,format_string,RobloxServicesTools,DataModelEmptySerialize}.cpp "$SRC"/ClientShared/Mobile/CookiesEngine.cpp
+    ls "$SRC"/App.BulletPhysics/BulletMultiThreaded/{PosixThreadSupport,SequentialThreadSupport}.cpp
+    find "$SRC"/Rendering/g3d/png "$SRC"/Rendering/g3d/ijg -maxdepth 1 -name '*.c' ! -name 'pngtest.c' ! -name 'example.c'
+    grep -ho 'freetype\\src\\[a-z0-9\\]*[a-z0-9]\.c' "$SRC"/Rendering/GfxRender/*.vcxproj | sort -u | tr '\\' '/' | sed "s|^|$SRC/Rendering/GfxRender/|"
+    find "$SRC"/ThirdParty/opus/src "$SRC"/ThirdParty/opus/celt "$SRC"/ThirdParty/opus/silk -maxdepth 1 -name '*.c' ! -name '*demo*' ! -name 'opus_compare.c' ! -name 'repacketizer_demo.c' ! -name 'mlp_train.c'
+    find "$SRC"/ThirdParty/opus/silk/float -name '*.c'
+    find "$PWD"/boost_1_56_0/libs/filesystem/src "$PWD"/boost_1_56_0/libs/system/src -name '*.cpp'
+    ls "$PWD"/boost_1_56_0/libs/thread/src/pthread/{thread,once}.cpp "$PWD"/boost_1_56_0/libs/iostreams/src/{zlib,gzip,file_descriptor,mapped_file}.cpp
 } | grep -viE '/(D3D9|D3D11|Gxm|VrApi|Win32|Windows|Xbox|durango|iOS|Mac|UnitTest)[^/]*/|Win32\.cpp$|GearVRGL|D3D|ShaderCompiler|BulletMultiThreaded' \
-  | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._|/(CrashReporter|NetPmc|ProgramMemoryChecker|HardwareInfo|FileList)\.cpp$|/script/LuaVM(Dummy|Server)\.cpp$|/Base/rbx/Crypt\.cpp$' \
+  | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._|/(CrashReporter|NetPmc|ProgramMemoryChecker|HardwareInfo)\.cpp$|/script/LuaVM(Dummy|Server)\.cpp$|/Base/rbx/Crypt\.cpp$' \
   | sort | xargs -P "$(nproc)" -I{} bash -c 'one "$@"' _ {} > results.txt
 
 "$CXX" -shared -o libbetter16.so obj/*.o -static-libstdc++ -lGLESv2 -lGLESv3 -lEGL -llog -landroid \
-    -Wl,--no-undefined -Wl,--no-dependent-libraries -Wl,--error-limit=0 -Wl,--demangle > link.log 2>&1
+    -Wl,--no-undefined -Wl,--no-dependent-libraries \
+    -Wl,--start-group deps/lib/libcurl.a deps/lib/libssl.a deps/lib/libcrypto.a deps/lib/libvpx.a -Wl,--end-group "$SRC/fmod/Android/arm64-v8a/libfmod.so" -lz -Wl,--error-limit=0 -Wl,--demangle > link.log 2>&1
 linked=$?
 
 {

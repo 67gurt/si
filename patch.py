@@ -51,3 +51,24 @@ patch('Network/include/network/RakNetFast.h', rb'(\n\s*inline void readVectorFas
 		}
 #endif
 \1""", 1)
+patch('App/v8datamodel/factoryregistration.cpp', rb'#if defined\(RBX_PLATFORM_DURANGO\) \|\| defined\(RBX_PLATFORM_XBOX360\)', b'#if defined(__ANDROID__) || defined(RBX_PLATFORM_DURANGO) || defined(RBX_PLATFORM_XBOX360)', 2)
+patch('App/v8datamodel/Stats.cpp', rb'(\n\s*template<>\s*void Item::formatValue\(const unsigned int& value\))', rb"""
+#if defined(__ANDROID__)
+		template<>
+		void Item::formatValue(const unsigned long long& value) {
+			formatValue(double(value), "%llu", value);
+		}
+#endif
+\1""", 1)
+patch('Network/Streaming.cpp', rb'(\nRakNet::BitStream& operator << \(RakNet::BitStream& stream, char value\))', rb"""
+#if defined(__ANDROID__)
+template<>
+RakNet::BitStream& operator >> (RakNet::BitStream& stream, unsigned long& value)
+{
+	unsigned long long wide = 0;
+	Network::readFastT( stream, wide );
+	value = static_cast<unsigned long>(wide);
+	return stream;
+}
+#endif
+\1""", 1)
