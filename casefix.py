@@ -3,10 +3,10 @@ import os, re, sys
 src = sys.argv[1]
 roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include', 'Rendering/GfxCore',
          'App.BulletPhysics', 'ClientShared', 'Network', 'Network/raknet/Source', 'App/Lua-5.1.4/src',
-         'CSG/sgCore', 'CSG/sgCore/Core', 'App/include/v8datamodel', 'App/include/v8xml', 'App/include/v8world', 'App/include/lua',
+         'CSG/sgCore', 'CSG/sgCore/Core', 'CSG/sgCore/Core/APLICAT/Delone', 'ThirdParty/libwebm', 'ThirdParty/opus/include', 'App/include/v8datamodel', 'App/include/v8xml', 'App/include/v8world', 'App/include/lua',
          'Rendering/g3d/ijg', 'ThirdParty/libvpx', 'Rendering/GfxCore/include/GfxCore', 'Win',
          'App.BulletPhysics/BulletCollision/NarrowPhaseCollision', 'Rendering/g3d/include/png', 'ClientBase',
-         'App.BulletPhysics/BulletCollision/Gimpact', 'fmod/include', 'CSG/sgCore', 'CSG/sgCore/Core', 'App/include/v8datamodel', 'App/include/v8xml', 'App/include/v8world', 'App/include/lua',
+         'App.BulletPhysics/BulletCollision/Gimpact', 'fmod/include', 'CSG/sgCore', 'CSG/sgCore/Core', 'CSG/sgCore/Core/APLICAT/Delone', 'ThirdParty/libwebm', 'ThirdParty/opus/include', 'App/include/v8datamodel', 'App/include/v8xml', 'App/include/v8world', 'App/include/lua',
          'Rendering/g3d/ijg', 'ThirdParty/libvpx', 'Rendering/GfxCore/include/GfxCore', 'Win',
          'App.BulletPhysics/BulletCollision/NarrowPhaseCollision', 'Network/include/network')]
 for top in ('Rendering', 'Network', 'CSG', 'ClientBase', 'App', 'ThirdParty'):

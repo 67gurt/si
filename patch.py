@@ -35,3 +35,19 @@ for base, _, names in os.walk(os.path.join(src, 'CSG')):
     for name in names:
         if name.endswith(('.cpp', '.h')):
             patch(os.path.relpath(os.path.join(base, name), src), rb'\.\./+CORE/+sg\.h', b'../Core/sg.h', None)
+patch('CSG/sgCore/ExtendedClasses/3DObject.cpp', rb'"[^"]*BREPTriangulator\.h"', b'"BREPTriangulator.h"', 1)
+patch('Network/GameConfigurer.cpp', rb'"\.\./win/sharedlauncher\.h"', b'"SharedLauncher.h"', 1)
+patch('ClientBase/ReflectionMetadata.cpp', rb'(GetModuleFileNameW\(NULL, buf, MAX_PATH\);)', rb'\n#ifdef _WIN32\n\1\n#endif\n', 1)
+patch('Network/include/network/RakNetFast.h', rb'(\n\s*inline void readVectorFast\(RakNet::BitStream& bitStream, float& x)', rb"""
+#if defined(__ANDROID__)
+		template <>
+		inline void readFastT(RakNet::BitStream& bitStream, unsigned long long& result) {
+			ReadFastBytes<0>::readFast<64, uint64_t>(bitStream, reinterpret_cast<uint64_t&>(result));
+		}
+
+		template <>
+		inline void readFastT(RakNet::BitStream& bitStream, long long& result) {
+			ReadFastBytes<0>::readFast<64, uint64_t>(bitStream, reinterpret_cast<uint64_t&>(result));
+		}
+#endif
+\1""", 1)

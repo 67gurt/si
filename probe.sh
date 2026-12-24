@@ -25,7 +25,7 @@ export -f one
 
 find "$SRC"/Base "$SRC"/App "$SRC"/Network "$SRC"/Rendering "$SRC"/CSG "$SRC"/ClientBase jni -name '*.cpp' \
     | grep -viE '/(D3D9|D3D11|Gxm|VrApi|Win32|Windows|Xbox|durango|iOS|Mac|UnitTest)[^/]*/|Win32\.cpp$|GearVRGL|D3D|ShaderCompiler' \
-    | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._' \
+    | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._|/(CrashReporter|NetPmc|ProgramMemoryChecker|HardwareInfo|FileList)\.cpp$' \
     | sort | xargs -P "$(nproc)" -I{} bash -c 'one "$@"' _ {} > results.txt
 
 {
