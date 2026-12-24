@@ -62,3 +62,48 @@ static inline char* HTParse(const char* url, const char* related, int wanted)
 
     return out;
 }
+
+static inline char* HTSimplify(char** url)
+{
+    char* text = *url;
+    char* path = strstr(text, "//");
+    char* end;
+    char* read;
+    char* write;
+
+    path = path ? strchr(path + 2, '/') : strchr(text, '/');
+    if (!path)
+        return text;
+
+    end = path + strcspn(path, "?#");
+    read = path;
+    write = path;
+    while (read < end)
+    {
+        size_t length = 1;
+        while (read + length < end && read[length] != '/')
+            ++length;
+
+        if (length == 2 && read[1] == '.')
+        {
+            if (read + length == end)
+                *write++ = '/';
+        }
+        else if (length == 3 && read[1] == '.' && read[2] == '.')
+        {
+            while (write > path && *--write != '/')
+            {
+            }
+            if (read + length == end)
+                *write++ = '/';
+        }
+        else
+        {
+            memmove(write, read, length);
+            write += length;
+        }
+        read += length;
+    }
+    memmove(write, end, strlen(end) + 1);
+    return text;
+}
