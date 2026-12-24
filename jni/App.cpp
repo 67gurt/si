@@ -19,12 +19,14 @@
 #include "GfxBase/FrameRateManager.h"
 #include "GfxBase/RenderSettings.h"
 #include "GfxBase/ViewBase.h"
-#include "Network/Player.h"
-#include "Network/Players.h"
+#include "network/Player.h"
+#include "network/Players.h"
 #include "RenderSettingsItem.h"
 #include "rbx/rbxTime.h"
-#include "util/ContentProvider.h"
+#include "v8datamodel/ContentProvider.h"
+#include "security/SecurityContext.h"
 #include "util/IMetric.h"
+#include "util/RunStateOwner.h"
 #include "util/Statistics.h"
 #include "util/standardout.h"
 #include "v8datamodel/BasicPartInstance.h"
@@ -108,9 +110,9 @@ namespace
         floor->setParent(dm->getWorkspace());
 
         shared_ptr<Network::Player> player = Instance::fastSharedDynamicCast<Network::Player>(
-            dm->create<Network::Players>()->createLocalPlayer(1));
+            ServiceProvider::create<Network::Players>(dm.get())->createLocalPlayer(1));
         player->loadCharacter(true, "");
-        dm->create<RunService>()->run();
+        ServiceProvider::create<RunService>(dm.get())->run();
         dm->gameLoaded();
         note("place ready");
     }

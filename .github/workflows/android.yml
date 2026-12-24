@@ -63,7 +63,9 @@ jobs:
           key: debug-key
       - name: Package APK
         if: hashFiles('libbetter16.so') != ''
-        run: bash apk.sh engine
+        run: |
+          grep -q 'failed: 0 ' summary.txt
+          bash apk.sh engine
       - uses: actions/upload-artifact@v4
         if: hashFiles('build/better16.apk') != ''
         with:
