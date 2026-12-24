@@ -16,7 +16,7 @@ one() {
     case "$f" in
         *.c)
             case "$f" in
-                "$SRC"/App/Lua-5.1.4/*) ;;
+                "$SRC"/App/Lua-5.1.4/*|"$SRC"/App/util/gpc.c) ;;
                 *)
                     if "$CC" -c -O1 -fPIC -w -include unistd.h -DFT2_BUILD_LIBRARY -DOPUS_BUILD -DUSE_ALLOCA -DHAVE_LRINT -DHAVE_LRINTF \
                         -Ishim "${incs[@]}" -I"$SRC/zlib" -I"$SRC/Rendering/GfxRender/freetype/include" -I"$SRC/Rendering/g3d/ijg" -I"$SRC/Rendering/g3d/include/png" \
