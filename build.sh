@@ -36,22 +36,23 @@ one() {
 export -f one
 
 {
-    find "$SRC"/Base "$SRC"/App "$SRC"/App.BulletPhysics "$SRC"/Network "$SRC"/Rendering "$SRC"/CSG "$SRC"/ClientBase "$SRC"/Log jni -name '*.cpp'
+    find "$SRC"/Base "$SRC"/App "$SRC"/Network "$SRC"/Rendering "$SRC"/CSG "$SRC"/ClientBase "$SRC"/Log jni -name '*.cpp'
+    find "$SRC"/App.BulletPhysics -name '*.cpp' ! -path '*BulletMultiThreaded*'
     find "$SRC"/ThirdParty/libwebm -name '*.cpp'
     find "$SRC"/App/Lua-5.1.4/src -name '*.c' ! -name 'lua.c' ! -name 'luac.c' ! -name 'print.c'
     find "$SRC"/zlib -maxdepth 1 -name '*.c'
     ls "$SRC"/App/util/{xxhash,md5,gpc}.c "$SRC"/App/lz4/{lz4,lz4hc}.c "$SRC"/ThirdParty/stb/stb_vorbis.c
     ls "$SRC"/ClientShared/{SimpleJSON,format_string,RobloxServicesTools,DataModelEmptySerialize}.cpp "$SRC"/ClientShared/Mobile/CookiesEngine.cpp
     ls "$SRC"/App.BulletPhysics/BulletMultiThreaded/{PosixThreadSupport,SequentialThreadSupport}.cpp
-    find "$SRC"/Rendering/g3d/png "$SRC"/Rendering/g3d/ijg -maxdepth 1 -name '*.c' ! -name 'pngtest.c' ! -name 'example.c' ! -name 'jmemansi.c' ! -name 'jmemname.c' ! -name 'jmemdos.c' ! -name 'jmemmac.c' ! -name 'jidctred.c'
+    find "$SRC"/Rendering/g3d/png "$SRC"/Rendering/g3d/ijg -maxdepth 1 -name '*.c' ! -name 'pngtest.c' ! -name 'example.c' ! -name 'jmemansi.c' ! -name 'jmemname.c' ! -name 'jmemdos.c' ! -name 'jmemmac.c' ! -name 'jidctred.c' ! -name 'jdphuff.c' ! -name 'jcphuff.c'
     grep -ho 'freetype\\src\\[a-z0-9\\]*[a-z0-9]\.c' "$SRC"/Rendering/GfxRender/*.vcxproj | sort -u | tr '\\' '/' | sed "s|^|$SRC/Rendering/GfxRender/|"
     find "$SRC"/ThirdParty/opus/src "$SRC"/ThirdParty/opus/celt "$SRC"/ThirdParty/opus/silk -maxdepth 1 -name '*.c' ! -name '*demo*' ! -name 'opus_compare.c' ! -name 'repacketizer_demo.c' ! -name 'mlp_train.c'
     find "$SRC"/ThirdParty/opus/silk/float -name '*.c'
-    find "$PWD"/boost_1_56_0/libs/filesystem/src "$PWD"/boost_1_56_0/libs/system/src -name '*.cpp'
-    ls "$PWD"/boost_1_56_0/libs/thread/src/pthread/{thread,once}.cpp "$PWD"/boost_1_56_0/libs/iostreams/src/{zlib,gzip,file_descriptor,mapped_file}.cpp
-} | grep -viE '/(D3D9|D3D11|Gxm|VrApi|Win32|Windows|Xbox|durango|iOS|Mac|UnitTest)[^/]*/|Win32\.cpp$|GearVRGL|D3D|ShaderCompiler|BulletMultiThreaded' \
-  | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._|/(CrashReporter|NetPmc|ProgramMemoryChecker|HardwareInfo)\.cpp$|/script/LuaVM(Dummy|Server)\.cpp$|/Base/rbx/Crypt\.cpp$' \
-  | sort | xargs -P "$(nproc)" -I{} bash -c 'one "$@"' _ {} > results.txt
+} | grep -viE '/(D3D9|D3D11|Gxm|VrApi|Win32|Windows|Xbox|durango|iOS|Mac|UnitTest)[^/]*/|Win32\.cpp$|GearVRGL|D3D|ShaderCompiler' \
+  | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._|/(CrashReporter|NetPmc|ProgramMemoryChecker|HardwareInfo)\.cpp$|/script/LuaVM(Dummy|Server)\.cpp$|/Base/rbx/Crypt\.cpp$' > sources.txt
+find "$PWD"/boost_1_56_0/libs/filesystem/src "$PWD"/boost_1_56_0/libs/system/src -name '*.cpp' >> sources.txt
+ls "$PWD"/boost_1_56_0/libs/thread/src/{pthread/thread,pthread/once,future}.cpp "$PWD"/boost_1_56_0/libs/iostreams/src/{zlib,gzip,file_descriptor,mapped_file}.cpp >> sources.txt
+sort sources.txt | xargs -P "$(nproc)" -I{} bash -c 'one "$@"' _ {} > results.txt
 
 bash fmodstub.sh "$SRC/fmod/Android/arm64-v8a/libfmod.so"
 "$CXX" -shared -o libbetter16.so obj/*.o -static-libstdc++ -lGLESv2 -lGLESv3 -lEGL -llog -landroid \
