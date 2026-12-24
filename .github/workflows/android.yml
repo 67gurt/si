@@ -57,9 +57,9 @@ jobs:
         run: |
           curl -fsSL -o boost.tar.bz2 https://archives.boost.io/release/1.56.0/source/boost_1_56_0.tar.bz2
           tar -xjf boost.tar.bz2 boost_1_56_0/boost
-      - name: Try compiling engine files for ARM64
+      - name: Build and link the engine for ARM64
         run: |
-          bash probe.sh engine
+          bash build.sh engine
           cat summary.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
@@ -68,3 +68,4 @@ jobs:
             summary.txt
             probe.log
             results.txt
+            link.log
