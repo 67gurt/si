@@ -1,7 +1,7 @@
 import os, re, sys
 
 src = sys.argv[1]
-roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include',
+roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include', 'Rendering/RbxG3D/include',
          'Rendering/GfxCore/include', 'Rendering/g3d/include', 'Rendering/GfxCore')]
 known = {}
 for root in roots:
