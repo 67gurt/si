@@ -1,8 +1,13 @@
 import os, re, sys
 
 src = sys.argv[1]
-roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include', 'Rendering/RbxG3D/include',
-         'Rendering/GfxCore/include', 'Rendering/g3d/include', 'Rendering/GfxCore')]
+roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include', 'Rendering/GfxCore')]
+for top in ('Rendering', 'Network', 'CSG', 'ClientBase'):
+    for base, dirs, _ in os.walk(os.path.join(src, top)):
+        if 'include' in dirs:
+            roots.append(os.path.join(base, 'include'))
+with open('includes.txt', 'w') as out:
+    out.writelines('-I%s\n' % os.path.abspath(r) for r in roots if os.path.isdir(r))
 known = {}
 for root in roots:
     for base, _, names in os.walk(root):
