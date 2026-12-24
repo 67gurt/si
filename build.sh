@@ -19,7 +19,7 @@ one() {
                 "$SRC"/App/Lua-5.1.4/*) ;;
                 *)
                     if "$CC" -c -O1 -fPIC -w -include unistd.h -DFT2_BUILD_LIBRARY -DOPUS_BUILD -DUSE_ALLOCA -DHAVE_LRINT -DHAVE_LRINTF \
-                        -I"$SRC/zlib" -I"$SRC/Rendering/GfxRender/freetype/include" -I"$SRC/Rendering/g3d/ijg" -I"$SRC/Rendering/g3d/include/png" \
+                        -Ishim "${incs[@]}" -I"$SRC/zlib" -I"$SRC/Rendering/GfxRender/freetype/include" -I"$SRC/Rendering/g3d/ijg" -I"$SRC/Rendering/g3d/include/png" \
                         -I"$SRC/ThirdParty/opus/include" -I"$SRC/ThirdParty/opus/celt" -I"$SRC/ThirdParty/opus/silk" -I"$SRC/ThirdParty/opus/silk/float" \
                         "$f" -o "obj/$name.o" > "$log" 2>&1; then echo "ok $f"; else echo "fail $f"; fi
                     return ;;
@@ -43,7 +43,7 @@ export -f one
     ls "$SRC"/App/util/{xxhash,md5,gpc}.c "$SRC"/App/lz4/{lz4,lz4hc}.c "$SRC"/ThirdParty/stb/stb_vorbis.c
     ls "$SRC"/ClientShared/{SimpleJSON,format_string,RobloxServicesTools,DataModelEmptySerialize}.cpp "$SRC"/ClientShared/Mobile/CookiesEngine.cpp
     ls "$SRC"/App.BulletPhysics/BulletMultiThreaded/{PosixThreadSupport,SequentialThreadSupport}.cpp
-    find "$SRC"/Rendering/g3d/png "$SRC"/Rendering/g3d/ijg -maxdepth 1 -name '*.c' ! -name 'pngtest.c' ! -name 'example.c'
+    find "$SRC"/Rendering/g3d/png "$SRC"/Rendering/g3d/ijg -maxdepth 1 -name '*.c' ! -name 'pngtest.c' ! -name 'example.c' ! -name 'jmemansi.c' ! -name 'jmemname.c' ! -name 'jmemdos.c' ! -name 'jmemmac.c' ! -name 'jidctred.c'
     grep -ho 'freetype\\src\\[a-z0-9\\]*[a-z0-9]\.c' "$SRC"/Rendering/GfxRender/*.vcxproj | sort -u | tr '\\' '/' | sed "s|^|$SRC/Rendering/GfxRender/|"
     find "$SRC"/ThirdParty/opus/src "$SRC"/ThirdParty/opus/celt "$SRC"/ThirdParty/opus/silk -maxdepth 1 -name '*.c' ! -name '*demo*' ! -name 'opus_compare.c' ! -name 'repacketizer_demo.c' ! -name 'mlp_train.c'
     find "$SRC"/ThirdParty/opus/silk/float -name '*.c'
@@ -53,9 +53,10 @@ export -f one
   | grep -vE '/(Darwin|UWP|WinRT|Win|Samples|LibOVR|win)/|/cat/src/|_Windows|_OSX|glew|/\._|/(CrashReporter|NetPmc|ProgramMemoryChecker|HardwareInfo)\.cpp$|/script/LuaVM(Dummy|Server)\.cpp$|/Base/rbx/Crypt\.cpp$' \
   | sort | xargs -P "$(nproc)" -I{} bash -c 'one "$@"' _ {} > results.txt
 
+bash fmodstub.sh "$SRC/fmod/Android/arm64-v8a/libfmod.so"
 "$CXX" -shared -o libbetter16.so obj/*.o -static-libstdc++ -lGLESv2 -lGLESv3 -lEGL -llog -landroid \
     -Wl,--no-undefined -Wl,--no-dependent-libraries \
-    -Wl,--start-group deps/lib/libcurl.a deps/lib/libssl.a deps/lib/libcrypto.a deps/lib/libvpx.a -Wl,--end-group "$SRC/fmod/Android/arm64-v8a/libfmod.so" -lz -Wl,--error-limit=0 -Wl,--demangle > link.log 2>&1
+    -Wl,--start-group deps/lib/libcurl.a deps/lib/libssl.a deps/lib/libcrypto.a deps/lib/libvpx.a -Wl,--end-group deps/lib/libfmod.so -lz -Wl,--error-limit=0 -Wl,--demangle > link.log 2>&1
 linked=$?
 
 {

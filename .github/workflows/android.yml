@@ -71,3 +71,8 @@ jobs:
             probe.log
             results.txt
             link.log
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('libbetter16.so') != ''
+        with:
+          name: libbetter16
+          path: libbetter16.so
