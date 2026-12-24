@@ -18,7 +18,7 @@ one() {
             case "$f" in
                 "$SRC"/App/Lua-5.1.4/*|"$SRC"/App/util/gpc.c) ;;
                 *)
-                    if "$CC" -c -O1 -fPIC -w -include unistd.h -DFT2_BUILD_LIBRARY -DOPUS_BUILD -DUSE_ALLOCA -DHAVE_LRINT -DHAVE_LRINTF \
+                    if "$CC" -c -O1 -fPIC -w -include unistd.h -DMD5_Init=rbx_MD5_Init -DMD5_Update=rbx_MD5_Update -DMD5_Final=rbx_MD5_Final -DFT2_BUILD_LIBRARY -DOPUS_BUILD -DUSE_ALLOCA -DHAVE_LRINT -DHAVE_LRINTF \
                         -Ishim "${incs[@]}" -I"$SRC/zlib" -I"$SRC/Rendering/GfxRender/freetype/include" -I"$SRC/Rendering/g3d/ijg" -I"$SRC/Rendering/g3d/include/png" \
                         -I"$SRC/ThirdParty/opus/include" -I"$SRC/ThirdParty/opus/celt" -I"$SRC/ThirdParty/opus/silk" -I"$SRC/ThirdParty/opus/silk/float" \
                         "$f" -o "obj/$name.o" > "$log" 2>&1; then echo "ok $f"; else echo "fail $f"; fi
@@ -27,7 +27,7 @@ one() {
     esac
     compile() {
         "$CXX" -c -O1 -fPIC -x c++ -std="$1" -fexceptions -frtti -w -fdeclspec -fno-caret-diagnostics -ferror-limit=10 \
-            -DANDROID -DROBLOX_BOOST_CONFIGS -DBOOST_NO_CXX11_HDR_TUPLE -DBOOST_NO_CXX11_ALLOCATOR \
+            -DMD5_Init=rbx_MD5_Init -DMD5_Update=rbx_MD5_Update -DMD5_Final=rbx_MD5_Final -DANDROID -DROBLOX_BOOST_CONFIGS -DBOOST_NO_CXX11_HDR_TUPLE -DBOOST_NO_CXX11_ALLOCATOR \
             -include compat/force.h -Icompat -Ishim "${incs[@]}" -I"$PWD/sdl/include" -I"$PWD/curl/include" \
             -I"$PWD/openssl/include" -isystem "$PWD/boost_1_56_0" "$f" -o "obj/$name.o" > "$log" 2>&1
     }
