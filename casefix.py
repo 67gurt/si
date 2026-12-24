@@ -25,3 +25,7 @@ for base, _, names in os.walk(src):
                 os.makedirs(os.path.dirname(link), exist_ok=True)
                 if not os.path.lexists(link):
                     os.symlink(real, link)
+                for sibling in os.listdir(os.path.dirname(real)):
+                    other = os.path.join(os.path.dirname(link), sibling)
+                    if sibling.lower().endswith('.inl') and not os.path.lexists(other):
+                        os.symlink(os.path.join(os.path.dirname(real), sibling), other)
