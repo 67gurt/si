@@ -99,22 +99,24 @@ namespace
             CRenderSettingsItem::singleton().setQualityLevel(CRenderSettings::QualityLevel8);
 
             note("game");
-            shared_ptr<UnsecuredStudioGame> game(new UnsecuredStudioGame(0, "http://better16.wtf/", false, false));
+            UnsecuredStudioGame* game = new UnsecuredStudioGame(0, "http://better16.wtf/", false, false);
             shared_ptr<DataModel> dm = game->getDataModel();
 
-            AndroidGamepad gamepad;
+            AndroidGamepad* gamepad = new AndroidGamepad;
             {
                 DataModel::LegacyLock lock(dm.get(), DataModelJob::Write);
                 if (UserInputService* input = ServiceProvider::create<UserInputService>(dm.get()))
                     input->setGamepadEnabled(true);
                 ServiceProvider::create<GamepadService>(dm.get());
-                gamepad.setDataModel(dm);
+                gamepad->setDataModel(dm);
             }
 
             note("renderer");
             ViewBase::InitPluginModules();
             ViewBase* view = ViewBase::CreateView(CRenderSettings::OpenGL, &context, &CRenderSettingsItem::singleton());
+            note("resources");
             view->initResources();
+            note("workspace");
             view->bindWorkspace(dm);
 
             note("place");
@@ -139,6 +141,10 @@ namespace
         {
             note("CRASH exception");
             note(e.what());
+        }
+        catch (...)
+        {
+            note("CRASH unknown exception");
         }
     }
 }
