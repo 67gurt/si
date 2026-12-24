@@ -3,6 +3,7 @@ export SRC="$1"
 export CXX="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++"
 rm -rf shim logs
 mkdir -p shim logs
+python3 -I patch.py "$SRC" || exit 1
 python3 -I casefix.py "$SRC"
 
 one() {
@@ -11,7 +12,7 @@ one() {
     log="logs/$(echo "$f" | tr '/' '_').log"
     if "$CXX" -fsyntax-only -std=gnu++98 -fexceptions -frtti -w -fdeclspec -fno-caret-diagnostics -ferror-limit=10 \
         -DROBLOX_BOOST_CONFIGS -DBOOST_NO_CXX11_HDR_TUPLE -DBOOST_NO_CXX11_ALLOCATOR \
-        -Icompat -Ishim "${incs[@]}" -I"$PWD/sdl/include" -isystem "$PWD/boost_1_56_0" "$f" > "$log" 2>&1; then
+        -include compat/force.h -Icompat -Ishim "${incs[@]}" -I"$PWD/sdl/include" -isystem "$PWD/boost_1_56_0" "$f" > "$log" 2>&1; then
         echo "ok $f"
     else
         echo "fail $f"
