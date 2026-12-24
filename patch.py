@@ -7,7 +7,7 @@ def patch(path, pattern, replacement, count):
     with open(full, 'rb') as handle:
         text = handle.read()
     text, found = re.subn(pattern, replacement, text)
-    if found != count:
+    if count is not None and found != count:
         sys.exit('patch mismatch in %s: %d' % (path, found))
     with open(full, 'wb') as handle:
         handle.write(text)
@@ -19,3 +19,19 @@ patch('Network/include/network/RakNetFast.h',
       rb'\n#if !defined(__ANDROID__)\n\1\n#endif\n\2', 1)
 patch('App/include/reflection/reflection.h', rb'return \(c->\*get\)\(\);', b'return rbxGet<V>(c, get);', 2)
 patch('CSG/sgCore/Core/common_hdr.h', rb'typedef\s+int\s+SG_PTR_TO_DIGIT', b'typedef long SG_PTR_TO_DIGIT', 1)
+patch('Base/rbx/Android/SystemUtil.cpp', rb'#ifdef __arm__', b'#if defined(__arm__) || defined(__aarch64__)', 1)
+patch('App/util/NamedMutex.cpp', rb'(?s)(ScopedNamedMutex::ScopedNamedMutex.*)', rb'#ifdef _WIN32\n\1\n#endif\n', 1)
+patch('App/util/Profiling.cpp', rb'static bool profilingEnabled = false;', b'#if !defined(_WIN32)\nstatic long markTlsIndex = 0;\n#endif\nstatic bool profilingEnabled = false;', 1)
+patch('App/include/v8tree/Instance.h', rb'(inline Instance\* getParentDangerous\(\) const[^\n]*)', rb'public:\n\t\1\nprivate:', 1)
+patch('App/include/v8datamodel/PathfindingService.h', rb',\s*std::less<float>\s*,\s*boost::fast_pool_allocator<float[^>]*>', b', std::less<float>', None)
+patch('App/v8datamodel/Stats.cpp', rb'(template<>\s*void Item::formatValue\(const unsigned long& value\) \{\s*formatValue\(value, "%d", value\);\s*\})', rb'\n#if !defined(__ANDROID__)\n\1\n#endif\n', 1)
+patch('Network/Replicator.RockyItem.cpp', rb'bitStream << correct;', b'bitStream << static_cast<unsigned long long>(correct);', 1)
+patch('Network/DirectPhysicsReceiver.cpp', rb'RakNet::Time& partTime', b'auto& partTime', 1)
+patch('App/v8datamodel/GuiBuilder.cpp', rb'Network/\.\./\.\./NetworkSettings\.h', b'NetworkSettings.h', 1)
+patch('App/v8datamodel/Test.cpp', rb'Network/\.\./\.\./NetworkSettings\.h', b'NetworkSettings.h', 1)
+patch('Network/CrashReporter.cpp', rb'\.\./Raknet/Source/EmailSender\.h', b'EmailSender.h', 1)
+
+for base, _, names in os.walk(os.path.join(src, 'CSG')):
+    for name in names:
+        if name.endswith(('.cpp', '.h')):
+            patch(os.path.relpath(os.path.join(base, name), src), rb'\.\./+CORE/+sg\.h', b'../Core/sg.h', None)

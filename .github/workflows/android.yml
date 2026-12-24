@@ -37,6 +37,22 @@ jobs:
           repository: libsdl-org/SDL
           ref: release-2.0.4
           path: sdl
+      - uses: actions/checkout@v4
+        with:
+          repository: curl/curl
+          ref: curl-7_88_1
+          path: curl
+      - uses: actions/checkout@v4
+        with:
+          repository: openssl/openssl
+          ref: OpenSSL_1_1_1w
+          path: openssl
+      - name: Generate OpenSSL headers
+        run: |
+          export PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          cd openssl
+          ./Configure android-arm64 -D__ANDROID_API__=24 > /dev/null
+          make build_generated > /dev/null
       - name: Get Boost headers
         run: |
           curl -fsSL -o boost.tar.bz2 https://archives.boost.io/release/1.56.0/source/boost_1_56_0.tar.bz2

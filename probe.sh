@@ -12,10 +12,10 @@ one() {
     log="logs/$(echo "$f" | tr '/' '_').log"
     compile() {
     "$CXX" -fsyntax-only -std="$1" -fexceptions -frtti -w -fdeclspec -fno-caret-diagnostics -ferror-limit=10 \
-        -DROBLOX_BOOST_CONFIGS -DBOOST_NO_CXX11_HDR_TUPLE -DBOOST_NO_CXX11_ALLOCATOR \
-        -include compat/force.h -Icompat -Ishim "${incs[@]}" -I"$PWD/sdl/include" -isystem "$PWD/boost_1_56_0" "$f" > "$log" 2>&1
+        -DANDROID -DROBLOX_BOOST_CONFIGS -DBOOST_NO_CXX11_HDR_TUPLE -DBOOST_NO_CXX11_ALLOCATOR \
+        -include compat/force.h -Icompat -Ishim "${incs[@]}" -I"$PWD/sdl/include" -I"$PWD/curl/include" -I"$PWD/openssl/include" -isystem "$PWD/boost_1_56_0" "$f" > "$log" 2>&1
     }
-    if compile gnu++98 || compile gnu++11; then
+    if compile gnu++11 || compile gnu++98; then
         echo "ok $f"
     else
         echo "fail $f"

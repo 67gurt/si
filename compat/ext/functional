@@ -1,0 +1,9 @@
+#pragma once
+#include <functional>
+
+namespace __gnu_cxx
+{
+    using std::mem_fun;
+    using std::mem_fun1_t;
+    template <class S, class T, class A> inline std::mem_fun1_t<S, T, A> mem_fun1(S (T::*f)(A)) { return std::mem_fun(f); }
+}
