@@ -4,7 +4,7 @@ src = sys.argv[1]
 roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include', 'Rendering/GfxCore',
          'App.BulletPhysics', 'ClientShared', 'Network', 'Network/raknet/Source', 'App/Lua-5.1.4/src',
          'CSG/sgCore', 'Rendering/g3d/include/png', 'ClientBase',
-         'App.BulletPhysics/BulletCollision/Gimpact', 'fmod/include', 'Network/include/network')]
+         'App.BulletPhysics/BulletCollision/Gimpact', 'fmod/include', 'CSG/sgCore', 'Network/include/network')]
 for top in ('Rendering', 'Network', 'CSG', 'ClientBase', 'App', 'ThirdParty'):
     for base, dirs, _ in os.walk(os.path.join(src, top)):
         if 'include' in dirs:
@@ -26,6 +26,7 @@ for base, _, names in os.walk(src):
         with open(os.path.join(base, name), 'rb') as handle:
             for found in pattern.findall(handle.read()):
                 wanted = found.decode('latin-1').replace('\\', '/')
+                wanted = re.sub('/+', '/', wanted)
                 real = known.get(wanted.lower())
                 if not real or '..' in wanted or any(os.path.isfile(os.path.join(r, wanted)) for r in roots):
                     continue

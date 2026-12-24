@@ -17,3 +17,5 @@ patch('App/include/reflection/reflection.h', rb'\(c->\*set\)\(value\);', b'rbxSe
 patch('Network/include/network/RakNetFast.h',
       rb'(?s)(template <>\s*inline void readFastT\(RakNet::BitStream& bitStream, long& result\).*?)(\s*template <>\s*inline void readFastT\(RakNet::BitStream& bitStream, uint32_t& result\))',
       rb'\n#if !defined(__ANDROID__)\n\1\n#endif\n\2', 1)
+patch('App/include/reflection/reflection.h', rb'return \(c->\*get\)\(\);', b'return rbxGet<V>(c, get);', 2)
+patch('CSG/sgCore/Core/common_hdr.h', rb'typedef\s+int\s+SG_PTR_TO_DIGIT', b'typedef long SG_PTR_TO_DIGIT', 1)
