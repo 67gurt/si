@@ -101,7 +101,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                     long installed = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
                     if (!done.exists() || done.lastModified() < installed) {
                         unpack("content");
-                        unpack("PlatformContent");
+                        unpack("android");
                         unpack("shaders");
                         new FileOutputStream(done).close();
                     }
