@@ -169,6 +169,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         nativeCatch(log.getAbsolutePath());
         note("load fmod");
         System.loadLibrary("fmod");
+        org.fmod.FMOD.init(this);
         note("load engine");
         System.loadLibrary("better16");
         note("screen");

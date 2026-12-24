@@ -5,8 +5,8 @@ tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | ta
 jar="$ANDROID_HOME/platforms/android-34/android.jar"
 rm -rf build
 mkdir -p build/classes build/dex build/root/lib/arm64-v8a build/assets key
-javac --release 8 -cp "$jar" -d build/classes java/com/better16/client/*.java
-"$tools/d8" --min-api 24 --lib "$jar" --output build/dex $(find build/classes -name '*.class')
+javac --release 8 -cp "$jar:$SRC/fmod/Android/fmod.jar" -d build/classes java/com/better16/client/*.java
+"$tools/d8" --min-api 24 --lib "$jar" --output build/dex $(find build/classes -name '*.class') "$SRC/fmod/Android/fmod.jar"
 cp -r "$SRC/content" "$SRC/shaders" build/assets/
 cp -r "$SRC/PlatformContent/android" build/assets/android
 rm -rf build/assets/shaders/source build/assets/shaders/*d3d*
