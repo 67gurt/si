@@ -1,7 +1,9 @@
 import os, re, sys
 
 src = sys.argv[1]
-roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include', 'Rendering/GfxCore')]
+roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include', 'Rendering/GfxCore',
+         'App.BulletPhysics', 'ClientShared', 'Network', 'Network/raknet/Source', 'App/Lua-5.1.4/src',
+         'CSG/sgCore', 'Rendering/g3d/include/png', 'ClientBase')]
 for top in ('Rendering', 'Network', 'CSG', 'ClientBase', 'App', 'ThirdParty'):
     for base, dirs, _ in os.walk(os.path.join(src, top)):
         if 'include' in dirs:

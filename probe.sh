@@ -9,7 +9,7 @@ one() {
     f="$1"
     mapfile -t incs < includes.txt
     log="logs/$(echo "$f" | tr '/' '_').log"
-    if "$CXX" -fsyntax-only -std=gnu++98 -fexceptions -frtti -w -fno-caret-diagnostics -ferror-limit=10 \
+    if "$CXX" -fsyntax-only -std=gnu++98 -fexceptions -frtti -w -fdeclspec -fno-caret-diagnostics -ferror-limit=10 \
         -DROBLOX_BOOST_CONFIGS -DBOOST_NO_CXX11_HDR_TUPLE -DBOOST_NO_CXX11_ALLOCATOR \
         -Icompat -Ishim "${incs[@]}" -I"$PWD/sdl/include" -isystem "$PWD/boost_1_56_0" "$f" > "$log" 2>&1; then
         echo "ok $f"
@@ -20,7 +20,7 @@ one() {
 export -f one
 
 find "$SRC"/Base "$SRC"/App "$SRC"/Network "$SRC"/Rendering "$SRC"/CSG "$SRC"/ClientBase jni -name '*.cpp' \
-    | grep -viE '/(D3D9|D3D11|Gxm|VrApi|Win32|Windows|Xbox|durango|iOS|Mac|UnitTest)[^/]*/|Win32\.cpp$|GearVRGL|D3D' \
+    | grep -viE '/(D3D9|D3D11|Gxm|VrApi|Win32|Windows|Xbox|durango|iOS|Mac|UnitTest)[^/]*/|Win32\.cpp$|GearVRGL|D3D|ShaderCompiler' \
     | sort | xargs -P "$(nproc)" -I{} bash -c 'one "$@"' _ {} > results.txt
 
 {
