@@ -1,0 +1,44 @@
+name: android
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  overlay-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build APK
+        run: |
+          set -e
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          jar="$ANDROID_HOME/platforms/android-34/android.jar"
+          mkdir -p build/classes build/dex
+          javac --release 8 -cp "$jar" -d build/classes java/com/better16/client/*.java
+          "$tools/d8" --min-api 24 --lib "$jar" --output build/dex $(find build/classes -name '*.class')
+          "$tools/aapt2" link -o build/unsigned.apk -I "$jar" --manifest AndroidManifest.xml
+          (cd build/dex && zip -q ../unsigned.apk classes.dex)
+          "$tools/zipalign" -f 4 build/unsigned.apk build/aligned.apk
+          keytool -genkeypair -keystore build/debug.jks -storepass android -keypass android -alias debug -dname CN=Debug -keyalg RSA -validity 10000
+          "$tools/apksigner" sign --ks build/debug.jks --ks-pass pass:android --out build/better16-overlay.apk build/aligned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: better16-overlay
+          path: build/better16-overlay.apk
+  engine-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ishjew493-ops/ddddddd
+          path: engine
+      - name: Try compiling engine files for ARM64
+        run: |
+          bash probe.sh engine
+          cat summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-log
+          path: |
+            summary.txt
+            probe.log

@@ -1,0 +1,20 @@
+#!/bin/bash
+src="$1"
+cxx="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++"
+ok=0
+bad=0
+: > probe.log
+for f in "$src"/Base/*.cpp "$src"/Rendering/GfxCore/GL/*.cpp jni/*.cpp; do
+    [ -f "$f" ] || continue
+    if "$cxx" -fsyntax-only -std=gnu++98 -fexceptions -frtti -fno-caret-diagnostics -ferror-limit=5 \
+        -I"$src/Base/include" -I"$src/App/include" -I"$src/boostlibs" \
+        -I"$src/Rendering/GfxCore/include" -I"$src/Rendering/g3d/include" \
+        -I"$src/Rendering/GfxCore" "$f" >> probe.log 2>&1; then
+        ok=$((ok + 1))
+    else
+        bad=$((bad + 1))
+        echo "FAILED $f" >> probe.log
+    fi
+done
+echo "compiled: $ok  failed: $bad" | tee summary.txt
+grep -ho "error: .*" probe.log | sort | uniq -c | sort -rn | head -40 >> summary.txt
