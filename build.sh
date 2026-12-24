@@ -3,6 +3,10 @@ export SRC="$1"
 TOOLS="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
 export CXX="$TOOLS/aarch64-linux-android24-clang++"
 export CC="$TOOLS/aarch64-linux-android24-clang"
+printf '#!/bin/sh\nexec ccache "%s" "$@"\n' "$CXX" > cxx-cached
+printf '#!/bin/sh\nexec ccache "%s" "$@"\n' "$CC" > cc-cached
+chmod +x cxx-cached cc-cached
+export CCACHE_MAXSIZE=2G
 rm -rf shim logs obj
 mkdir -p shim logs obj
 python3 -I patch.py "$SRC" || exit 1
@@ -18,7 +22,7 @@ one() {
             case "$f" in
                 "$SRC"/App/Lua-5.1.4/*|"$SRC"/App/util/gpc.c) ;;
                 *)
-                    if "$CC" -c -O1 -fPIC -w -include unistd.h -DMD5_Init=rbx_MD5_Init -DMD5_Update=rbx_MD5_Update -DMD5_Final=rbx_MD5_Final -DFT2_BUILD_LIBRARY -DOPUS_BUILD -DUSE_ALLOCA -DHAVE_LRINT -DHAVE_LRINTF \
+                    if ./cc-cached -c -O1 -fPIC -w -include unistd.h -DMD5_Init=rbx_MD5_Init -DMD5_Update=rbx_MD5_Update -DMD5_Final=rbx_MD5_Final -DFT2_BUILD_LIBRARY -DOPUS_BUILD -DUSE_ALLOCA -DHAVE_LRINT -DHAVE_LRINTF \
                         -Ishim "${incs[@]}" -I"$SRC/zlib" -I"$SRC/Rendering/GfxRender/freetype/include" -I"$SRC/Rendering/g3d/ijg" -I"$SRC/Rendering/g3d/include/png" \
                         -I"$SRC/ThirdParty/opus/include" -I"$SRC/ThirdParty/opus/celt" -I"$SRC/ThirdParty/opus/silk" -I"$SRC/ThirdParty/opus/silk/float" \
                         "$f" -o "obj/$name.o" > "$log" 2>&1; then echo "ok $f"; else echo "fail $f"; fi
@@ -26,7 +30,7 @@ one() {
             esac ;;
     esac
     compile() {
-        "$CXX" -c -O1 -fPIC -x c++ -std="$1" -fexceptions -frtti -w -fdeclspec -fno-caret-diagnostics -ferror-limit=10 \
+        ./cxx-cached -c -O1 -fPIC -x c++ -std="$1" -fexceptions -frtti -w -fdeclspec -fno-caret-diagnostics -ferror-limit=10 \
             -DMD5_Init=rbx_MD5_Init -DMD5_Update=rbx_MD5_Update -DMD5_Final=rbx_MD5_Final -DANDROID -DROBLOX_BOOST_CONFIGS -DBOOST_NO_CXX11_HDR_TUPLE -DBOOST_NO_CXX11_ALLOCATOR \
             -include compat/force.h -Icompat -Ishim "${incs[@]}" -I"$PWD/sdl/include" -I"$PWD/curl/include" \
             -I"$PWD/openssl/include" -isystem "$PWD/boost_1_56_0" "$f" -o "obj/$name.o" > "$log" 2>&1
@@ -55,7 +59,7 @@ ls "$PWD"/boost_1_56_0/libs/thread/src/{pthread/thread,pthread/once,future}.cpp 
 sort sources.txt | xargs -P "$(nproc)" -I{} bash -c 'one "$@"' _ {} > results.txt
 
 bash fmodstub.sh "$SRC/fmod/Android/arm64-v8a/libfmod.so"
-"$CXX" -shared -o libbetter16.so obj/*.o -static-libstdc++ -lGLESv2 -lGLESv3 -lEGL -llog -landroid \
+"$CXX" -shared -Wl,-z,max-page-size=16384 -o libbetter16.so obj/*.o -static-libstdc++ -lGLESv2 -lGLESv3 -lEGL -llog -landroid \
     -Wl,--no-undefined -Wl,--no-dependent-libraries \
     -Wl,--start-group deps/lib/libcurl.a deps/lib/libssl.a deps/lib/libcrypto.a deps/lib/libvpx.a -Wl,--end-group deps/lib/libfmod.so -lz -Wl,--error-limit=0 -Wl,--demangle > link.log 2>&1
 linked=$?

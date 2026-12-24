@@ -1,2 +1,7 @@
 shim/
 logs/
+includes.txt
+results.txt
+sources.txt
+obj/
+*.log

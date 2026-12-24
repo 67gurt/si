@@ -3,28 +3,7 @@ on:
   push:
   workflow_dispatch:
 jobs:
-  overlay-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build APK
-        run: |
-          set -e
-          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          jar="$ANDROID_HOME/platforms/android-34/android.jar"
-          mkdir -p build/classes build/dex
-          javac --release 8 -cp "$jar" -d build/classes java/com/better16/client/*.java
-          "$tools/d8" --min-api 24 --lib "$jar" --output build/dex $(find build/classes -name '*.class')
-          "$tools/aapt2" link -o build/unsigned.apk -I "$jar" --manifest AndroidManifest.xml
-          (cd build/dex && zip -q ../unsigned.apk classes.dex)
-          "$tools/zipalign" -f 4 build/unsigned.apk build/aligned.apk
-          keytool -genkeypair -keystore build/debug.jks -storepass android -keypass android -alias debug -dname CN=Debug -keyalg RSA -validity 10000
-          "$tools/apksigner" sign --ks build/debug.jks --ks-pass pass:android --out build/better16-overlay.apk build/aligned.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: better16-overlay
-          path: build/better16-overlay.apk
-  engine-probe:
+  app:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +38,13 @@ jobs:
           tar -xjf boost.tar.bz2 boost_1_56_0/boost boost_1_56_0/libs/filesystem/src boost_1_56_0/libs/system/src boost_1_56_0/libs/thread/src boost_1_56_0/libs/iostreams/src
       - name: Build outside libraries
         run: bash libs.sh
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
+      - name: Install ccache
+        run: sudo apt-get install -y ccache > /dev/null
       - name: Build and link the engine for ARM64
         run: |
           bash build.sh engine
@@ -71,8 +57,22 @@ jobs:
             probe.log
             results.txt
             link.log
+      - uses: actions/cache@v4
+        with:
+          path: key
+          key: debug-key
+      - name: Package APK
+        if: hashFiles('libbetter16.so') != ''
+        run: bash apk.sh engine
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('build/better16.apk') != ''
+        with:
+          name: apk
+          path: build/better16.apk
+          retention-days: 1
       - uses: actions/upload-artifact@v4
         if: hashFiles('libbetter16.so') != ''
         with:
           name: libbetter16
           path: libbetter16.so
+          retention-days: 1
