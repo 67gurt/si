@@ -8,8 +8,9 @@ mkdir -p shim
 python3 -I casefix.py "$src"
 for f in "$src"/Base/*.cpp "$src"/Rendering/GfxCore/GL/*.cpp jni/*.cpp; do
     [ -f "$f" ] || continue
+    case "$f" in *ContextGLWin32.cpp|*GearVRGL.cpp) continue ;; esac
     if "$cxx" -fsyntax-only -std=gnu++98 -fexceptions -frtti -fno-caret-diagnostics -ferror-limit=5 \
-        -I"$src/Base/include" -Ishim -I"$src/App/include" -I"$src/Log/include" -isystem "$PWD/boost_1_56_0" \
+        -I"$src/Base/include" -DROBLOX_BOOST_CONFIGS -Icompat -Ishim -I"$src/Rendering/VrApi/Include" -I"$src/App/include" -I"$src/Log/include" -isystem "$PWD/boost_1_56_0" \
         -I"$src/Rendering/GfxCore/include" -I"$src/Rendering/g3d/include" \
         -I"$src/Rendering/GfxCore" "$f" >> probe.log 2>&1; then
         ok=$((ok + 1))
