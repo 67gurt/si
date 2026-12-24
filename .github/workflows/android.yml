@@ -51,3 +51,4 @@ jobs:
           path: |
             summary.txt
             probe.log
+            results.txt

@@ -2,7 +2,7 @@ import os, re, sys
 
 src = sys.argv[1]
 roots = [os.path.join(src, r) for r in ('Base/include', 'App/include', 'Log/include', 'Rendering/GfxCore')]
-for top in ('Rendering', 'Network', 'CSG', 'ClientBase'):
+for top in ('Rendering', 'Network', 'CSG', 'ClientBase', 'App', 'ThirdParty'):
     for base, dirs, _ in os.walk(os.path.join(src, top)):
         if 'include' in dirs:
             roots.append(os.path.join(base, 'include'))
