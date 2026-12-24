@@ -32,6 +32,11 @@ jobs:
         with:
           repository: ishjew493-ops/ddddddd
           path: engine
+      - uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL
+          ref: release-2.0.4
+          path: sdl
       - name: Get Boost headers
         run: |
           curl -fsSL -o boost.tar.bz2 https://archives.boost.io/release/1.56.0/source/boost_1_56_0.tar.bz2
